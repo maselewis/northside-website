@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Builds the Northside Engine Company static site into ../site/"""
-import html, json, os, pathlib
+import html, json, os, pathlib, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import santa
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs"
@@ -75,7 +77,7 @@ HEAD = '''<!doctype html>
 <link rel="icon" href="images/favicon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="images/favicon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=13">
+<link rel="stylesheet" href="styles.css?v=14">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:image" content="https://www.northsideenginecompany.org/images/background-images/1218312023.jpg">
@@ -105,6 +107,17 @@ cards = [("northside-fire-apparatus.html", "Our Apparatus", "Ladder 36-491, Engi
          ("building-491.html", "Building 491", "How our 100-ft Seagrave ladder came together in 2009.", "5396125-orig.jpg")]
 card_html = "".join(f'<a class="card" href="{h}">{img(i, t)}<div><h3>{t}</h3><p>{d}</p><span class="more">Learn more →</span></div></a>' for h, t, d, i in cards)
 home = HEAD.format(title="Northside Engine Company No. 4 | Tinton Falls, NJ", desc=DESC) + nav("index.html") + f'''
+<div class="santa-banner" id="santa-banner" hidden><span id="santa-banner-t">🎅 Santa rides with Northside this December.</span> <a href="santa.html">Track Santa live →</a></div>
+<script>
+// Santa banner: Dec 1-25 (Eastern time), or ?santa=1 to preview; says "out right now" when the tracker is live
+(function(){{
+var d=new Date(new Date().toLocaleString("en-US",{{timeZone:"America/New_York"}}));
+if(!((d.getMonth()===11&&d.getDate()<=25)||/[?&]santa=1/.test(location.search)))return;
+document.getElementById("santa-banner").hidden=false;
+{santa.api_js()}
+fetch(API,{{cache:"no-store"}}).then(function(r){{return r.json()}}).then(function(j){{if(j.live)document.getElementById("santa-banner-t").textContent="🎅 Santa is out on the truck right now!"}}).catch(function(){{}});
+}})();
+</script>
 <main id="main">
 <section class="hero"><div class="wrap hero-grid">
 <div>
@@ -639,7 +652,7 @@ _link_items += (f'<div class="lt-link lt-split"><span class="lt-ico">{_svg("phon
 <h1>Northside Engine Co. No. 4</h1>
 <p class="lt-sub">Volunteer firefighters serving Tinton Falls, NJ since 1955</p>
 <div class="lt-social"><a href="{IG}" target="_blank" rel="noopener" aria-label="Instagram">{_svg("instagram")}</a><a href="{FB}" target="_blank" rel="noopener" aria-label="Facebook">{_svg("facebook")}</a><a href="{VENMO}" target="_blank" rel="noopener" aria-label="Venmo">{_svg("venmo")}</a><a href="mailto:{EMAIL}" aria-label="Email">{_svg("email")}</a><a href="tel:+17327413205" aria-label="Call">{_svg("phone")}</a><a href="sms:+17327413205" aria-label="Text">{_svg("text")}</a></div>
-<nav class="lt-links" aria-label="Northside links"><a class="lt-link lt-primary lt-drive" id="fund-drive" href="donate.html" hidden><span class="lt-ico">{_svg("drive")}</span><span class="lt-txt"><b>Annual Fund Drive</b><small>Your gift keeps Station 4 running</small></span><span class="lt-arrow" aria-hidden="true">→</span></a>{_link_items}</nav>
+<nav class="lt-links" aria-label="Northside links"><a class="lt-link lt-primary" id="santa-link" href="santa.html" hidden><span class="lt-ico" aria-hidden="true" style="font-size:22px">🎅</span><span class="lt-txt"><b>Track Santa Live</b><small>Follow Santa on our fire truck</small></span><span class="lt-arrow" aria-hidden="true">→</span></a><a class="lt-link lt-primary lt-drive" id="fund-drive" href="donate.html" hidden><span class="lt-ico">{_svg("drive")}</span><span class="lt-txt"><b>Annual Fund Drive</b><small>Your gift keeps Station 4 running</small></span><span class="lt-arrow" aria-hidden="true">→</span></a>{_link_items}</nav>
 <div class="lt-alert">For emergencies, always call 9-1-1</div>
 <p class="lt-foot">35 Springdale Ave · Tinton Falls, NJ 07724</p>
 </div>
@@ -650,17 +663,20 @@ _link_items += (f'<div class="lt-link lt-split"><span class="lt-ico">{_svg("phon
 var d=new Date(new Date().toLocaleString("en-US",{{timeZone:"America/New_York"}})),m=d.getMonth()+1,day=d.getDate();
 var on=(m===12&&day>=26)||m===1||m===2||/[?&]drive=1/.test(location.search);
 if(on)document.getElementById("fund-drive").hidden=false;
+if((m===12&&day<=25)||/[?&]santa=1/.test(location.search))document.getElementById("santa-link").hidden=false;
 }})();
 </script></body></html>''')
+
+santa.build(HEAD, nav, FOOTER, OUT, FB, IG, DESC)
 
 # 404 + favicon + CNAME + assets
 (OUT / "404.html").write_text(HEAD.format(title="Page not found | Northside Engine Company No. 4", desc=DESC) + nav("") +
     '<main id="main"><section class="page-head"><div class="wrap"><h1>Page not found</h1></div></section><div class="wrap" style="padding:72px 24px"><p class="lede">Sorry, that page doesn’t exist.</p><a class="btn btn-primary" href="/">Back to home</a></div></main>' + FOOTER + "</body></html>")
 (OUT / "styles.css").write_text((ROOT / "src/styles.css").read_text())
 (OUT / "CNAME").write_text("www.northsideenginecompany.org\n")
-_pages = sorted(p.name for p in OUT.glob("*.html") if p.name != "404.html")
+_pages = sorted(p.name for p in OUT.glob("*.html") if p.name not in ("404.html", "santa-driver.html"))
 (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>https://www.northsideenginecompany.org/{'' if n == 'index.html' else n}</loc></url>\n" for n in _pages) + "</urlset>\n")
-(OUT / "robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: https://www.northsideenginecompany.org/sitemap.xml\n")
+(OUT / "robots.txt").write_text("User-agent: *\nAllow: /\nDisallow: /santa-driver.html\nSitemap: https://www.northsideenginecompany.org/sitemap.xml\n")
 (OUT / ".nojekyll").write_text("\n")
 os.makedirs(OUT / "images", exist_ok=True)
 (OUT / "images/favicon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="16" fill="#A63A2E"/><text x="32" y="45" font-family="Arial,sans-serif" font-weight="700" font-size="38" text-anchor="middle" fill="#fff">4</text></svg>')

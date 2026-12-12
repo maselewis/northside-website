@@ -1,0 +1,6 @@
+{
+  "name": "northside",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" }
+}
