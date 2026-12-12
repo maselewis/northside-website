@@ -6,6 +6,9 @@ GitHub Pages, set it to the Vercel project's URL, e.g. "https://northside-xxxx.v
 """
 
 SANTA_API = ""
+# Hidden until Northside decides to use it. False = no home banner, no Links button, santa.html not indexed
+# or in the sitemap (still reachable by direct link for testing). Set True and rebuild to go public.
+PUBLIC = False
 STATION = (40.33559, -74.08247)  # 35 Springdale Ave
 
 
@@ -271,5 +274,7 @@ def build(HEAD, nav, FOOTER, OUT, FB, IG, DESC):
           .replace("__FB__", FB).replace("__IG__", IG))
     head = HEAD.format(title="Santa Tracker | Northside Engine Company No. 4",
                        desc="Follow Santa live as he rides through Tinton Falls on a Northside Engine Co. No. 4 fire truck.")
+    if not PUBLIC:
+        head = head.replace("</head>", '<meta name="robots" content="noindex,nofollow"></head>')
     (OUT / "santa.html").write_text(head + LEAFLET + nav("santa.html") + PUBLIC_BODY + FOOTER + js + "</body></html>")
     (OUT / "santa-driver.html").write_text(DRIVER_HTML.replace("__API__", api))

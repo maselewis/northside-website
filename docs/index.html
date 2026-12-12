@@ -22,17 +22,6 @@
 <li><a href="contact-us.html">Contact</a></li>
 <li><a class="btn btn-primary" href="donate.html">Donate</a></li>
 </ul></div></header>
-<div class="santa-banner" id="santa-banner" hidden><span id="santa-banner-t">🎅 Santa rides with Northside this December.</span> <a href="santa.html">Track Santa live →</a></div>
-<script>
-// Santa banner: Dec 1-25 (Eastern time), or ?santa=1 to preview; says "out right now" when the tracker is live
-(function(){
-var d=new Date(new Date().toLocaleString("en-US",{timeZone:"America/New_York"}));
-if(!((d.getMonth()===11&&d.getDate()<=25)||/[?&]santa=1/.test(location.search)))return;
-document.getElementById("santa-banner").hidden=false;
-var API=(function(){var b='';if(!b||/vercel\.app$|localhost$|127\.0\.0\.1$/.test(location.hostname))b="";return b.replace(/\/$/,"")+"/api/santa"})();
-fetch(API,{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.live)document.getElementById("santa-banner-t").textContent="🎅 Santa is out on the truck right now!"}).catch(function(){});
-})();
-</script>
 <main id="main">
 <section class="hero"><div class="wrap hero-grid">
 <div>

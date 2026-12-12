@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /santa-driver.html
+Disallow: /santa.html
 Sitemap: https://www.northsideenginecompany.org/sitemap.xml

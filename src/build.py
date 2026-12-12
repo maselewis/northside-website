@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds the Northside Engine Company static site into ../site/"""
-import html, json, os, pathlib, sys
+import html, json, os, pathlib, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import santa
 
@@ -154,6 +154,8 @@ fetch(API,{{cache:"no-store"}}).then(function(r){{return r.json()}}).then(functi
 <div class="embed"><iframe src="{ZEFFY}" title="Donation form" loading="lazy" allowpaymentrequest></iframe></div>
 </div></section>
 </main>''' + FOOTER + "</body></html>"
+if not santa.PUBLIC:  # Santa tracker hidden: drop the home banner
+    home = re.sub(r'<div class="santa-banner".*?</script>\n', "", home, flags=re.S)
 (OUT / "index.html").write_text(home)
 
 # ---------------- ABOUT ----------------
@@ -644,7 +646,7 @@ _link_items += (f'<div class="lt-link lt-split"><span class="lt-ico">{_svg("phon
     '<span class="lt-txt"><b>Call Or Text</b><small>732.741.3205</small></span>'
     '<span class="lt-btns"><a href="tel:+17327413205">Call</a><a href="sms:+17327413205">Text</a></span></div>'
     f'<a class="lt-link" href="northside.vcf" download="Northside Engine Co 4.vcf"><span class="lt-ico">{_svg("contact")}</span><span class="lt-txt"><b>Save Our Contact</b><small>Add Northside to your phone</small></span><span class="lt-arrow" aria-hidden="true">↓</span></a>')
-(OUT / "links.html").write_text(HEAD.format(title="Northside Engine Co. No. 4 | Join, Donate & Connect", desc=DESC).replace("images/background-images/1218312023.jpg", "images/og-links.jpg").replace("<body>", '<body class="lt-body">') + f'''
+_links_html = (HEAD.format(title="Northside Engine Co. No. 4 | Join, Donate & Connect", desc=DESC).replace("images/background-images/1218312023.jpg", "images/og-links.jpg").replace("<body>", '<body class="lt-body">') + f'''
 <main id="main" class="lt">
 <div class="lt-cover">{img("background-images/1218312023.jpg", "Northside fire apparatus outside Station 4")}</div>
 <div class="lt-card">
@@ -666,6 +668,10 @@ if(on)document.getElementById("fund-drive").hidden=false;
 if((m===12&&day<=25)||/[?&]santa=1/.test(location.search))document.getElementById("santa-link").hidden=false;
 }})();
 </script></body></html>''')
+if not santa.PUBLIC:  # Santa tracker hidden: drop the Links-page button
+    _links_html = re.sub(r'<a class="lt-link lt-primary" id="santa-link".*?</a>', "", _links_html, flags=re.S)
+    _links_html = re.sub(r'\nif\(\(m===12&&day<=25\).*?hidden=false;', "", _links_html)
+(OUT / "links.html").write_text(_links_html)
 
 santa.build(HEAD, nav, FOOTER, OUT, FB, IG, DESC)
 
@@ -674,9 +680,9 @@ santa.build(HEAD, nav, FOOTER, OUT, FB, IG, DESC)
     '<main id="main"><section class="page-head"><div class="wrap"><h1>Page not found</h1></div></section><div class="wrap" style="padding:72px 24px"><p class="lede">Sorry, that page doesn’t exist.</p><a class="btn btn-primary" href="/">Back to home</a></div></main>' + FOOTER + "</body></html>")
 (OUT / "styles.css").write_text((ROOT / "src/styles.css").read_text())
 (OUT / "CNAME").write_text("www.northsideenginecompany.org\n")
-_pages = sorted(p.name for p in OUT.glob("*.html") if p.name not in ("404.html", "santa-driver.html"))
+_pages = sorted(p.name for p in OUT.glob("*.html") if p.name not in ("404.html", "santa-driver.html") and (santa.PUBLIC or p.name != "santa.html"))
 (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>https://www.northsideenginecompany.org/{'' if n == 'index.html' else n}</loc></url>\n" for n in _pages) + "</urlset>\n")
-(OUT / "robots.txt").write_text("User-agent: *\nAllow: /\nDisallow: /santa-driver.html\nSitemap: https://www.northsideenginecompany.org/sitemap.xml\n")
+(OUT / "robots.txt").write_text("User-agent: *\nAllow: /\nDisallow: /santa-driver.html\n" + ("" if santa.PUBLIC else "Disallow: /santa.html\n") + "Sitemap: https://www.northsideenginecompany.org/sitemap.xml\n")
 (OUT / ".nojekyll").write_text("\n")
 os.makedirs(OUT / "images", exist_ok=True)
 (OUT / "images/favicon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="16" fill="#A63A2E"/><text x="32" y="45" font-family="Arial,sans-serif" font-weight="700" font-size="38" text-anchor="middle" fill="#fff">4</text></svg>')

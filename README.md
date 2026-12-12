@@ -9,6 +9,8 @@ Static site for https://www.northsideenginecompany.org, hosted on GitHub Pages (
 
 ## Santa tracker
 
+**Currently hidden.** `PUBLIC = False` in `src/santa.py`: no home banner or Links button, and `santa.html` is noindexed and left out of the sitemap (still reachable by direct link for testing). To launch, set `PUBLIC = True`, run `python3 src/build.py`, and push.
+
 - Public page: `santa.html` (live map). Crew page in the truck: `santa-driver.html` (PIN-protected, not linked or indexed).
 - A home-page banner and a Links-page button show Dec 1–25 (add `?santa=1` to preview).
 - Location API: `api/santa.js` runs as a Vercel Function, so it only works on the Vercel project ("northside").
