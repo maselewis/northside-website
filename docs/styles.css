@@ -243,3 +243,8 @@ p{margin:0 0 1em}
 .es-block h2{margin-top:0}
 .fd-town h3{margin:8px 0 2px;font-size:20px}.fd-town p{margin:0;color:var(--soft);font-size:16px}
 .fd-more{color:var(--soft);font-size:15px;margin:0}
+
+/* Santa run announcement */
+.santa-run-banner{background:linear-gradient(90deg,#8A2F25,#A63A2E);color:#fff;text-align:center;padding:12px 20px;line-height:1.45;font-size:16px}
+.santa-run-banner b{font-weight:700}.santa-run-banner span{display:inline-block;margin-left:6px;color:#F6E9E1}
+.santa-run-banner a{color:#fff;font-weight:700}
