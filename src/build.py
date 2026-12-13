@@ -75,7 +75,7 @@ HEAD = '''<!doctype html>
 <link rel="icon" href="images/favicon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="images/favicon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=13">
+<link rel="stylesheet" href="styles.css?v=14">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:image" content="https://www.northsideenginecompany.org/images/background-images/1218312023.jpg">
@@ -96,6 +96,15 @@ def page(fn, title, body, crumbs=None, group=None):
     doc += f'<div class="wrap page-body"><article class="article">{body}</article>{side}</div></main>' + FOOTER + "</body></html>"
     (OUT / fn).write_text(doc)
 
+# ---------------- SANTA RUN ANNOUNCEMENT ----------------
+# Shows on the home page and the Links page until the end of the run day (Eastern time).
+SANTA_RUN_DAY = (2026, 12, 20)  # Sunday, December 20, 2026
+SANTA_RUN_TEXT = "Santa is riding through Tinton Falls on a Northside fire truck on Sunday, December 20!"
+_santa_run_js = (f'<script>(function(){{var d=new Date(new Date().toLocaleString("en-US",{{timeZone:"America/New_York"}}));'
+    f'if(d<new Date({SANTA_RUN_DAY[0]},{SANTA_RUN_DAY[1]-1},{SANTA_RUN_DAY[2]+1}))document.querySelectorAll(".santa-run").forEach(function(e){{e.hidden=false}})}})();</script>')
+SANTA_RUN_BANNER = (f'<div class="santa-run santa-run-banner" hidden><b>🎅 {SANTA_RUN_TEXT}</b> '
+    f'<span>Come out and wave! Watch our <a href="{FB}">Facebook</a> and <a href="{IG}">Instagram</a> for timing.</span></div>' + _santa_run_js)
+
 # ---------------- HOME ----------------
 cards = [("northside-fire-apparatus.html", "Our Apparatus", "Ladder 36-491, Engine 36-477, Brush 36-494 and Rescue 36-486.", "editor/491_2.jpeg"),
          ("history.html", "History", "Chartered February 28, 1955 by 21 founding members.", "published/6970060-orig.jpeg"),
@@ -105,6 +114,7 @@ cards = [("northside-fire-apparatus.html", "Our Apparatus", "Ladder 36-491, Engi
          ("building-491.html", "Building 491", "How our 100-ft Seagrave ladder came together in 2009.", "5396125-orig.jpg")]
 card_html = "".join(f'<a class="card" href="{h}">{img(i, t)}<div><h3>{t}</h3><p>{d}</p><span class="more">Learn more →</span></div></a>' for h, t, d, i in cards)
 home = HEAD.format(title="Northside Engine Company No. 4 | Tinton Falls, NJ", desc=DESC) + nav("index.html") + f'''
+{SANTA_RUN_BANNER}
 <main id="main">
 <section class="hero"><div class="wrap hero-grid">
 <div>
@@ -639,7 +649,7 @@ _link_items += (f'<div class="lt-link lt-split"><span class="lt-ico">{_svg("phon
 <h1>Northside Engine Co. No. 4</h1>
 <p class="lt-sub">Volunteer firefighters serving Tinton Falls, NJ since 1955</p>
 <div class="lt-social"><a href="{IG}" target="_blank" rel="noopener" aria-label="Instagram">{_svg("instagram")}</a><a href="{FB}" target="_blank" rel="noopener" aria-label="Facebook">{_svg("facebook")}</a><a href="{VENMO}" target="_blank" rel="noopener" aria-label="Venmo">{_svg("venmo")}</a><a href="mailto:{EMAIL}" aria-label="Email">{_svg("email")}</a><a href="tel:+17327413205" aria-label="Call">{_svg("phone")}</a><a href="sms:+17327413205" aria-label="Text">{_svg("text")}</a></div>
-<nav class="lt-links" aria-label="Northside links"><a class="lt-link lt-primary lt-drive" id="fund-drive" href="donate.html" hidden><span class="lt-ico">{_svg("drive")}</span><span class="lt-txt"><b>Annual Fund Drive</b><small>Your gift keeps Station 4 running</small></span><span class="lt-arrow" aria-hidden="true">→</span></a>{_link_items}</nav>
+<nav class="lt-links" aria-label="Northside links"><a class="lt-link lt-primary santa-run" href="{FB}" target=_blank rel=noopener hidden><span class="lt-ico" aria-hidden="true" style="font-size:22px">🎅</span><span class="lt-txt"><b>Santa Run: Sunday, Dec 20</b><small>Santa rides through Tinton Falls on our truck</small></span><span class="lt-arrow" aria-hidden="true">→</span></a><a class="lt-link lt-primary lt-drive" id="fund-drive" href="donate.html" hidden><span class="lt-ico">{_svg("drive")}</span><span class="lt-txt"><b>Annual Fund Drive</b><small>Your gift keeps Station 4 running</small></span><span class="lt-arrow" aria-hidden="true">→</span></a>{_link_items}</nav>
 <div class="lt-alert">For emergencies, always call 9-1-1</div>
 <p class="lt-foot">35 Springdale Ave · Tinton Falls, NJ 07724</p>
 </div>
@@ -651,7 +661,7 @@ var d=new Date(new Date().toLocaleString("en-US",{{timeZone:"America/New_York"}}
 var on=(m===12&&day>=26)||m===1||m===2||/[?&]drive=1/.test(location.search);
 if(on)document.getElementById("fund-drive").hidden=false;
 }})();
-</script></body></html>''')
+</script>{_santa_run_js}</body></html>''')
 
 # 404 + favicon + CNAME + assets
 (OUT / "404.html").write_text(HEAD.format(title="Page not found | Northside Engine Company No. 4", desc=DESC) + nav("") +
