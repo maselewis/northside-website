@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Santa Run Driver | Northside</title>
+<link rel="icon" href="images/favicon-32.png" type="image/png">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#24324A">
+<style>
+:root{--brick:#A63A2E;--navy:#24324A;--tint:#F6E9E1;--green:#1F7A4D}
+*{box-sizing:border-box}body{margin:0;font:400 17px/1.5 "DM Sans",system-ui,sans-serif;background:var(--navy);color:#fff;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.w{max-width:480px;margin:0 auto;padding:20px}
+h1{font-size:26px;margin:8px 0 4px}p{margin:.4em 0}.muted{color:#C9D1DE;font-size:15px}
+.card{background:#fff;color:#2B2B2B;border-radius:20px;padding:20px;margin:16px 0}
+input,select{width:100%;font:inherit;padding:14px;border-radius:12px;border:1.5px solid #ccc;margin:6px 0}
+button{width:100%;font-family:inherit;font-weight:700;font-size:18px;line-height:1;padding:18px;border-radius:14px;border:0;margin:6px 0;cursor:pointer}
+.go{background:var(--green);color:#fff;font-size:22px;padding:24px}.stop{background:var(--brick);color:#fff}
+.pause{background:#F2B233;color:#2B2B2B}.ghost{background:var(--tint);color:var(--navy)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.big{font-size:20px;font-weight:700}.live{display:inline-flex;align-items:center;gap:8px}
+.dot{width:12px;height:12px;border-radius:50%;background:#aaa}.on .dot{background:#2ECC71;box-shadow:0 0 0 0 rgba(46,204,113,.7);animation:p 1.6s infinite}
+.paused .dot{background:#F2B233}@keyframes p{70%{box-shadow:0 0 0 12px rgba(46,204,113,0)}100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:12px 0 0;font-size:15px}dt{color:#6B6460}dd{margin:0;font-weight:500}
+.err{color:var(--brick);font-weight:700}.ok{color:var(--green);font-weight:700}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips button{width:auto;font-size:14px;padding:10px 12px;background:var(--tint);color:var(--navy);margin:0}
+[hidden]{display:none!important}
+</style></head><body><div class="w">
+<h1>🎅 Santa Run Driver</h1>
+<p class="muted">This phone becomes Santa’s location on the public tracker. Only use it in the truck.</p>
+
+<div class="card" id="login">
+<label for="pin" class="big">Crew PIN</label>
+<input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Enter PIN">
+<button class="ghost" id="unlock">Unlock</button>
+<p id="login-err" class="err" hidden></p>
+</div>
+
+<div id="panel" hidden>
+<div class="card">
+<div class="live big" id="state"><span class="dot"></span><span id="state-t">Not sharing</span></div>
+<dl><dt>Last sent</dt><dd id="sent">–</dd><dt>GPS accuracy</dt><dd id="acc">–</dd><dt>Updates</dt><dd id="count">0</dd><dt>Screen</dt><dd id="wake">–</dd></dl>
+<p id="err" class="err" hidden></p>
+</div>
+<button class="go" id="start">Start Santa Run</button>
+<div class="row" id="running" hidden><button class="pause" id="pause">Cocoa Break</button><button class="stop" id="end">End Run</button></div>
+<div class="card">
+<p class="big" style="margin-top:0">Message On The Tracker</p>
+<div class="chips"><button data-n="Santa is on his way! 🎄">On our way</button><button data-n="Santa is stopping to say hi! 👋">Stopping</button><button data-n="Santa is heading back to the firehouse. Merry Christmas!">Heading back</button><button data-n="">Clear</button></div>
+<input id="note" maxlength="120" placeholder="e.g. Heading down Hance Rd next!">
+<button class="ghost" id="send-note">Post Message</button>
+</div>
+<p class="muted">Tips: plug the phone in and leave this page open on screen. If you get a real call, tap Cocoa Break. That hides Santa’s location until you resume. The location clears itself 10 minutes after the last update.</p>
+</div>
+</div>
+<script>
+(function(){
+var API=(function(){var b='';if(!b||/vercel\.app$|localhost$|127\.0\.0\.1$/.test(location.hostname))b="";return b.replace(/\/$/,"")+"/api/santa"})();
+var $=function(i){return document.getElementById(i)};
+var pin=sessionStorage.getItem("santaPin")||"",watch=null,paused=false,lastSent=0,lastPos=null,latest=null,pending=null,count=0,lock=null,inflight=false;
+function call(method,body){return fetch(API,{method:method,headers:{"Content-Type":"application/json","x-santa-pin":pin},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||("Error "+r.status));return j})})}
+function err(m,ok){var e=$("err");e.hidden=!m;e.textContent=m||"";e.className=ok?"ok":"err"}
+function unlock(){call("POST",{check:true}).then(function(){sessionStorage.setItem("santaPin",pin);$("login").hidden=true;$("panel").hidden=false})
+  .catch(function(e){$("login-err").hidden=false;$("login-err").textContent=e.message==="Wrong PIN"?"That PIN didn’t work.":"Can’t reach the server: "+e.message;sessionStorage.removeItem("santaPin")})}
+$("unlock").onclick=function(){pin=$("pin").value.trim();unlock()};$("pin").onkeydown=function(e){if(e.key==="Enter")$("unlock").click()};
+if(pin)unlock();
+function setState(cls,t){$("state").className="live big "+cls;$("state-t").textContent=t}
+function d(a,b){var R=6371000,r=Math.PI/180,x=(b[0]-a[0])*r,y=(b[1]-a[1])*r,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h))}
+function send(){
+  if(!pending||inflight||paused)return;var p=pending;pending=null;inflight=true;
+  call("POST",p).then(function(){lastSent=Date.now();lastPos=[p.lat,p.lng];count++;$("count").textContent=count;err("")})
+  .catch(function(e){err("Not sent: "+e.message+". Will keep trying.");pending=pending||p}).finally(function(){inflight=false})}
+function onPos(g){
+  var c=g.coords,p={lat:c.latitude,lng:c.longitude,acc:Math.round(c.accuracy),speed:c.speed,heading:(c.heading!=null&&!isNaN(c.heading))?c.heading:null};
+  $("acc").textContent="±"+p.acc+" m";
+  latest=p;var moved=lastPos?d(lastPos,[p.lat,p.lng]):1e9;
+  if(!paused&&Date.now()-lastSent>=8000&&moved>15){pending=p;send()}
+}
+// heartbeat: resend every 30 s even when parked so the tracker doesn't look stale
+setInterval(function(){if(lastSent)$("sent").textContent=Math.round((Date.now()-lastSent)/1000)+" sec ago";
+  if(watch!==null&&!paused&&latest&&Date.now()-lastSent>=30000)pending=latest;send()},1000);
+function wake(){if(!("wakeLock" in navigator)){$("wake").textContent="Keep it on manually";return}
+  navigator.wakeLock.request("screen").then(function(l){lock=l;$("wake").textContent="Kept on";l.addEventListener("release",function(){$("wake").textContent="May sleep"})}).catch(function(){$("wake").textContent="Keep it on manually"})}
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&watch!==null)wake()});
+function start(){
+  if(!navigator.geolocation){err("This phone can’t share location.");return}
+  paused=false;lastSent=0;lastPos=null;latest=null;
+  watch=navigator.geolocation.watchPosition(onPos,function(e){err(e.code===1?"Location permission was denied. Allow it in your browser settings.":"GPS problem: "+e.message)},{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
+  wake();setState("on","Sharing live");$("start").hidden=true;$("running").hidden=false;$("pause").textContent="Cocoa Break";
+}
+$("start").onclick=start;
+$("pause").onclick=function(){
+  if(!paused){paused=true;pending=null;call("POST",{paused:true}).catch(function(e){err(e.message)});setState("paused","On break (hidden)");this.textContent="Resume Run"}
+  else{paused=false;lastSent=0;lastPos=null;setState("on","Sharing live");this.textContent="Cocoa Break"}};
+$("end").onclick=function(){if(!confirm("End the Santa run and clear the map?"))return;
+  if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;paused=false;if(lock)lock.release();
+  call("DELETE").then(function(){setState("","Run ended");err("")}).catch(function(e){err(e.message)});$("start").hidden=false;$("running").hidden=true};
+function note(n){if(!paused&&!lastPos){err("Start the run first. Messages show while Santa is on the map.");return}
+  call("POST",Object.assign({note:n},paused?{paused:true}:{lat:lastPos[0],lng:lastPos[1]})).then(function(){$("note").value="";err(n?"Message posted.":"Message cleared.",true)}).catch(function(e){err(e.message)})}
+$("send-note").onclick=function(){note($("note").value.trim())};
+document.querySelectorAll("[data-n]").forEach(function(b){b.onclick=function(){note(b.getAttribute("data-n"))}});
+})();
+</script></body></html>
