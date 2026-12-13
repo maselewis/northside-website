@@ -98,6 +98,15 @@ def page(fn, title, body, crumbs=None, group=None):
     doc += f'<div class="wrap page-body"><article class="article">{body}</article>{side}</div></main>' + FOOTER + "</body></html>"
     (OUT / fn).write_text(doc)
 
+# ---------------- SANTA RUN ANNOUNCEMENT ----------------
+# Shows on the home page and the Links page until the end of the run day (Eastern time).
+SANTA_RUN_DAY = (2026, 12, 20)  # Sunday, December 20, 2026
+SANTA_RUN_TEXT = "Santa is riding through Tinton Falls on a Northside fire truck on Sunday, December 20!"
+_santa_run_js = (f'<script>(function(){{var d=new Date(new Date().toLocaleString("en-US",{{timeZone:"America/New_York"}}));'
+    f'if(d<new Date({SANTA_RUN_DAY[0]},{SANTA_RUN_DAY[1]-1},{SANTA_RUN_DAY[2]+1}))document.querySelectorAll(".santa-run").forEach(function(e){{e.hidden=false}})}})();</script>')
+SANTA_RUN_BANNER = (f'<div class="santa-run santa-run-banner" hidden><b>🎅 {SANTA_RUN_TEXT}</b> '
+    f'<span>Come out and wave! Watch our <a href="{FB}">Facebook</a> and <a href="{IG}">Instagram</a> for timing.</span></div>' + _santa_run_js)
+
 # ---------------- HOME ----------------
 cards = [("northside-fire-apparatus.html", "Our Apparatus", "Ladder 36-491, Engine 36-477, Brush 36-494 and Rescue 36-486.", "editor/491_2.jpeg"),
          ("history.html", "History", "Chartered February 28, 1955 by 21 founding members.", "published/6970060-orig.jpeg"),
@@ -107,6 +116,7 @@ cards = [("northside-fire-apparatus.html", "Our Apparatus", "Ladder 36-491, Engi
          ("building-491.html", "Building 491", "How our 100-ft Seagrave ladder came together in 2009.", "5396125-orig.jpg")]
 card_html = "".join(f'<a class="card" href="{h}">{img(i, t)}<div><h3>{t}</h3><p>{d}</p><span class="more">Learn more →</span></div></a>' for h, t, d, i in cards)
 home = HEAD.format(title="Northside Engine Company No. 4 | Tinton Falls, NJ", desc=DESC) + nav("index.html") + f'''
+{SANTA_RUN_BANNER}
 <div class="santa-banner" id="santa-banner" hidden><span id="santa-banner-t">🎅 Santa rides with Northside this December.</span> <a href="santa.html">Track Santa live →</a></div>
 <script>
 // Santa banner: Dec 1-25 (Eastern time), or ?santa=1 to preview; says "out right now" when the tracker is live
@@ -654,7 +664,7 @@ _links_html = (HEAD.format(title="Northside Engine Co. No. 4 | Join, Donate & Co
 <h1>Northside Engine Co. No. 4</h1>
 <p class="lt-sub">Volunteer firefighters serving Tinton Falls, NJ since 1955</p>
 <div class="lt-social"><a href="{IG}" target="_blank" rel="noopener" aria-label="Instagram">{_svg("instagram")}</a><a href="{FB}" target="_blank" rel="noopener" aria-label="Facebook">{_svg("facebook")}</a><a href="{VENMO}" target="_blank" rel="noopener" aria-label="Venmo">{_svg("venmo")}</a><a href="mailto:{EMAIL}" aria-label="Email">{_svg("email")}</a><a href="tel:+17327413205" aria-label="Call">{_svg("phone")}</a><a href="sms:+17327413205" aria-label="Text">{_svg("text")}</a></div>
-<nav class="lt-links" aria-label="Northside links"><a class="lt-link lt-primary" id="santa-link" href="santa.html" hidden><span class="lt-ico" aria-hidden="true" style="font-size:22px">🎅</span><span class="lt-txt"><b>Track Santa Live</b><small>Follow Santa on our fire truck</small></span><span class="lt-arrow" aria-hidden="true">→</span></a><a class="lt-link lt-primary lt-drive" id="fund-drive" href="donate.html" hidden><span class="lt-ico">{_svg("drive")}</span><span class="lt-txt"><b>Annual Fund Drive</b><small>Your gift keeps Station 4 running</small></span><span class="lt-arrow" aria-hidden="true">→</span></a>{_link_items}</nav>
+<nav class="lt-links" aria-label="Northside links"><a class="lt-link lt-primary santa-run" href="{FB}" target=_blank rel=noopener hidden><span class="lt-ico" aria-hidden="true" style="font-size:22px">🎅</span><span class="lt-txt"><b>Santa Run: Sunday, Dec 20</b><small>Santa rides through Tinton Falls on our truck</small></span><span class="lt-arrow" aria-hidden="true">→</span></a><a class="lt-link lt-primary" id="santa-link" href="santa.html" hidden><span class="lt-ico" aria-hidden="true" style="font-size:22px">🎅</span><span class="lt-txt"><b>Track Santa Live</b><small>Follow Santa on our fire truck</small></span><span class="lt-arrow" aria-hidden="true">→</span></a><a class="lt-link lt-primary lt-drive" id="fund-drive" href="donate.html" hidden><span class="lt-ico">{_svg("drive")}</span><span class="lt-txt"><b>Annual Fund Drive</b><small>Your gift keeps Station 4 running</small></span><span class="lt-arrow" aria-hidden="true">→</span></a>{_link_items}</nav>
 <div class="lt-alert">For emergencies, always call 9-1-1</div>
 <p class="lt-foot">35 Springdale Ave · Tinton Falls, NJ 07724</p>
 </div>
@@ -667,7 +677,7 @@ var on=(m===12&&day>=26)||m===1||m===2||/[?&]drive=1/.test(location.search);
 if(on)document.getElementById("fund-drive").hidden=false;
 if((m===12&&day<=25)||/[?&]santa=1/.test(location.search))document.getElementById("santa-link").hidden=false;
 }})();
-</script></body></html>''')
+</script>{_santa_run_js}</body></html>''')
 if not santa.PUBLIC:  # Santa tracker hidden: drop the Links-page button
     _links_html = re.sub(r'<a class="lt-link lt-primary" id="santa-link".*?</a>', "", _links_html, flags=re.S)
     _links_html = re.sub(r'\nif\(\(m===12&&day<=25\).*?hidden=false;', "", _links_html)
