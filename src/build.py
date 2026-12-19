@@ -21,8 +21,9 @@ ABOUT_GROUP = [("about-us.html", "About Us"), ("history.html", "History"),
 JOIN_GROUP = [("join-northside.html", "Join Northside"), ("find-a-fd-to-join.html", "Find A Fire Department")]
 RES_GROUP = [("dashboard.html", "Member Dashboard"), ("interesting-stuff.html", "Interesting Stuff")]
 
-def img(path, alt="", cls=""):
-    return f'<img src="images/{path}" alt="{html.escape(alt)}" loading="lazy"{f" class={cls!r}" if cls else ""}>'
+def img(path, alt="", cls="", eager=False):
+    load = 'loading="eager" fetchpriority="high"' if eager else 'loading="lazy"'
+    return f'<img src="images/{path}" alt="{html.escape(alt)}" {load}{f" class={cls!r}" if cls else ""}>'
 
 def fig(path, cap=""):
     c = f"<figcaption>{cap}</figcaption>" if cap else ""
@@ -136,7 +137,7 @@ fetch(API,{{cache:"no-store"}}).then(function(r){{return r.json()}}).then(functi
 <p>Northside Engine Company No. 4 has protected Tinton Falls since 1955. We answer 400+ calls a year, any day, any hour.</p>
 <div class="actions"><a class="btn btn-primary" href="join-northside.html">Join our team</a><a class="btn btn-outline" href="donate.html">Make a donation</a></div>
 </div>
-<div class="hero-photo">{img("background-images/1218312023.jpg", "Northside fire apparatus lined up outside Station 4")}</div>
+<div class="hero-photo">{img("background-images/1218312023.jpg", "Northside fire apparatus lined up outside Station 4", eager=True)}</div>
 </div></section>
 <section class="stats"><div class="wrap">
 <div><b>1955</b><span>Year chartered</span></div><div><b>400+</b><span>Calls each year</span></div>
@@ -658,7 +659,7 @@ _link_items += (f'<div class="lt-link lt-split"><span class="lt-ico">{_svg("phon
     f'<a class="lt-link" href="northside.vcf" download="Northside Engine Co 4.vcf"><span class="lt-ico">{_svg("contact")}</span><span class="lt-txt"><b>Save Our Contact</b><small>Add Northside to your phone</small></span><span class="lt-arrow" aria-hidden="true">↓</span></a>')
 _links_html = (HEAD.format(title="Northside Engine Co. No. 4 | Join, Donate & Connect", desc=DESC).replace("images/background-images/1218312023.jpg", "images/og-links.jpg").replace("<body>", '<body class="lt-body">') + f'''
 <main id="main" class="lt">
-<div class="lt-cover">{img("background-images/1218312023.jpg", "Northside fire apparatus outside Station 4")}</div>
+<div class="lt-cover">{img("background-images/1218312023.jpg", "Northside fire apparatus outside Station 4", eager=True)}</div>
 <div class="lt-card">
 <div class="lt-avatar">{img("northside-patch.png", "Northside Engine Co. patch")}</div>
 <h1>Northside Engine Co. No. 4</h1>
