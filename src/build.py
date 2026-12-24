@@ -199,11 +199,11 @@ def off(rows):
     return '<div class="officers">' + "".join(f"<div><span>{r}</span><b>{n}</b></div>" for r, n in rows) + "</div>"
 page("officers--admin.html", "Officers & Admin", f'''
 <h2>Line Officers</h2>
-{off([("Chief","Zachary Neis"),("Assistant Chief","Ronald Neis"),("Captain","Cole Vandevelde"),("Chief Engineer","Mason Lewis"),("First Asst. Engineer","Emmanuel Roman"),("Second Asst. Engineer","Matteo Siano Jr."),("Third Asst. Engineer","Robert Gray")])}
+{off([("Chief","Zachary Neis"),("Assistant Chief","Ronald Neis"),("Captain","Mason Lewis"),("Lieutenant","Ryan Cullinane"),("Chief Engineer","Matteo Siano Jr."),("First Asst. Engineer","Emmanuel Roman")])}
 <h2>Administration</h2>
 {off([("President","Cooper Lewis"),("Vice President","Larry Neis"),("Treasurer","Mason Lewis"),("Secretary","Michael Lee")])}
 <h3>Trustees</h3>
-{off([("2021–2023","Larry Neis"),("2022–2024","Robert Gray"),("2023–2025","Matteo Siano Jr.")])}
+{off([("2024–2026","Larry Neis"),("2025–2027","Robert Gray"),("2026–2028","Matteo Siano Jr.")])}
 {fig("off_1.jpg")}''', "About / Officers & Admin", ABOUT_GROUP)
 
 page("fire-scene-images.html", "Fire Scene Images", f'''
