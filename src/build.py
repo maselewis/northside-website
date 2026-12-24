@@ -203,7 +203,7 @@ page("officers--admin.html", "Officers & Admin", f'''
 <h2>Administration</h2>
 {off([("President","Cooper Lewis"),("Vice President","Larry Neis"),("Treasurer","Mason Lewis"),("Secretary","Michael Lee")])}
 <h3>Trustees</h3>
-{off([("2024–2026","Larry Neis"),("2025–2027","Robert Gray"),("2026–2028","Matteo Siano Jr.")])}
+{off([("2027–2029","Marc Taylor Sr."),("2025–2027","Robert Gray"),("2026–2028","Matteo Siano Jr.")])}
 {fig("off_1.jpg")}''', "About / Officers & Admin", ABOUT_GROUP)
 
 page("fire-scene-images.html", "Fire Scene Images", f'''
