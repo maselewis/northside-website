@@ -127,6 +127,7 @@ p{margin:0 0 1em}
 .site-footer p{color:var(--soft)}
 .site-footer a{color:var(--ink);text-decoration:none}.site-footer a:hover{color:var(--brick)}
 .site-footer ul{list-style:none;margin:0;padding:0;line-height:2}
+.site-footer .soc{width:18px;height:18px;margin-right:8px;vertical-align:-3px}
 .site-footer .alert{display:inline-block;margin:36px 0 18px;font-size:17px}
 .site-footer .legal{color:var(--soft);font-size:14px;margin:0}
 
